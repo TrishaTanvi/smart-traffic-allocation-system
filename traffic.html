@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Traffic Analytics Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* ===== GLOBAL ===== */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Poppins', sans-serif;
+  color:white;
+  min-height:100vh;
+  background:
+  linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.9)),
+  url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=1600') center/cover no-repeat;
+  background-size:cover;
+}
+
+/* ===== HEADER ===== */
+header{
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(0,0,0,0.35);
+  backdrop-filter:blur(10px);
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+header h1{
+  color:#00e5ff;
+  font-size:20px;
+}
+
+/* ===== CONTAINER ===== */
+.container{
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+}
+
+/* ===== AI BOX ===== */
+.ai-box{
+  width:95%;
+  max-width:900px;
+  padding:12px;
+  border-left:4px solid #00e5ff;
+  background:rgba(0,229,255,0.12);
+  border-radius:10px;
+  font-size:14px;
+  animation:blink 2s infinite;
+  text-align:center;
+}
+
+@keyframes blink{
+  50%{opacity:0.5;}
+}
+
+/* ===== BUTTON ===== */
+button{
+  padding:10px 16px;
+  border:none;
+  cursor:pointer;
+  border-radius:8px;
+  background:#00e5ff;
+  font-weight:600;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+/* ===== CARDS ===== */
+.cards{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  justify-content:center;
+  width:100%;
+}
+
+.card{
+  background:rgba(255,255,255,0.06);
+  padding:15px;
+  border-radius:12px;
+  width:180px;
+  text-align:center;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:scale(1.05);
+  box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+.val{
+  font-size:26px;
+  font-weight:bold;
+  margin-top:8px;
+  color:#00e5ff;
+}
+
+/* ===== CHART ===== */
+.chart-box{
+  width:95%;
+  max-width:900px;
+  height:380px;
+  background:rgba(255,255,255,0.05);
+  padding:15px;
+  border-radius:12px;
+}
+
+/* ===== FOOTER ===== */
+footer{
+  text-align:center;
+  padding:10px;
+  opacity:0.6;
+  font-size:12px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+
+  header{
+    flex-direction:column;
+    text-align:center;
+  }
+
+  .card{
+    width:45%;
+  }
+
+  .chart-box{
+    height:300px;
+  }
+}
+
+@media(max-width:480px){
+  .card{
+    width:100%;
+  }
+
+  header h1{
+    font-size:16px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🚦 AI Traffic Analytics</h1>
+  <div>Smart City Live Graph</div>
+</header>
+
+<div class="container">
+
+<div class="ai-box" id="ai">
+🤖 AI Engine Active — Monitoring real-time traffic flow...
+</div>
+
+<button onclick="toggleLive()">Toggle LIVE AI Mode</button>
+
+<div class="cards">
+  <div class="card">🚗 Vehicles<div class="val" id="vehicles">1200</div></div>
+  <div class="card">⚠️ Congestion<div class="val" id="congestion">5</div></div>
+  <div class="card">🚑 Emergency<div class="val" id="emergency">2</div></div>
+</div>
+
+<div class="chart-box">
+  <canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<footer>© AI Smart Traffic Industrial System</footer>
+
+<script>
+
+let chart;
+let live=true;
+
+let labels=["T1","T2","T3","T4","T5","T6"];
+let data=[120,180,260,220,300,280];
+
+function createChart(){
+  chart=new Chart(document.getElementById("chart"),{
+    type:"line",
+    data:{
+      labels:labels,
+      datasets:[{
+        label:"Live Traffic Flow",
+        data:data,
+        borderColor:"#00e5ff",
+        backgroundColor:"rgba(0,229,255,0.2)",
+        tension:0.4,
+        fill:true
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:"white"}}
+      },
+      scales:{
+        x:{ticks:{color:"white"}},
+        y:{ticks:{color:"white"}}
+      }
+    }
+  });
+}
+
+createChart();
+
+function ai(msg){
+  document.getElementById("ai").innerHTML="🤖 "+msg;
+}
+
+setInterval(()=>{
+
+  if(!live) return;
+
+  data.push(Math.floor(Math.random()*400)+100);
+  data.shift();
+
+  chart.data.datasets[0].data=data;
+  chart.update();
+
+  document.getElementById("vehicles").innerText =
+    data.reduce((a,b)=>a+b);
+
+  document.getElementById("congestion").innerText =
+    Math.floor(Math.random()*10)+1;
+
+  document.getElementById("emergency").innerText =
+    Math.floor(Math.random()*5);
+
+  let msgs=[
+    "Analyzing traffic density...",
+    "Heavy flow detected in urban zone...",
+    "Optimizing signal timing...",
+    "Emergency lane cleared...",
+    "AI balancing traffic load..."
+  ];
+
+  ai(msgs[Math.floor(Math.random()*msgs.length)]);
+
+},2000);
+
+function toggleLive(){
+  live=!live;
+  ai(live ? "LIVE MODE ACTIVATED 🚦" : "SYSTEM PAUSED ⏸️");
+}
+
+</script>
+
+</body>
+</html>

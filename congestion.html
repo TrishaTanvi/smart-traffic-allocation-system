@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart City Congestion Control</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#050814;
+  color:white;
+  overflow:hidden;
+}
+
+/* BACKGROUND */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+/* HEADER */
+header{
+  position:fixed;
+  top:0;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  padding:12px 18px;
+  background:rgba(0,0,0,0.35);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(0,255,255,0.2);
+  z-index:10;
+}
+
+header h1{
+  font-size:15px;
+  color:#00e5ff;
+}
+
+/* MAIN */
+.container{
+  position:relative;
+  z-index:2;
+  padding-top:65px;
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr;
+  gap:12px;
+  padding-left:12px;
+  padding-right:12px;
+}
+
+/* PANELS */
+.panel{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;
+  padding:14px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* MAP */
+.map{
+  height:85vh;
+  position:relative;
+  overflow:hidden;
+}
+
+/* moving roads (non-loop feel) */
+.road{
+  position:absolute;
+  width:200%;
+  height:2px;
+  background:rgba(255,255,255,0.04);
+  animation:roadMove 7s linear infinite;
+}
+
+@keyframes roadMove{
+  from{transform:translateX(-40%)}
+  to{transform:translateX(10%)}
+}
+
+/* VEHICLE DOTS */
+.vehicle{
+  width:6px;
+  height:6px;
+  background:#00e5ff;
+  border-radius:50%;
+  position:absolute;
+  box-shadow:0 0 10px #00e5ff;
+}
+
+/* STATS */
+.stat{
+  display:flex;
+  justify-content:space-between;
+  margin:10px 0;
+  font-size:13px;
+  padding:6px;
+  background:rgba(0,0,0,0.25);
+  border-radius:8px;
+}
+
+/* ALERT */
+.alert{
+  margin-top:12px;
+  padding:10px;
+  border-left:4px solid #ff3b3b;
+  background:rgba(255,0,0,0.1);
+  animation:pulse 1.8s infinite;
+}
+
+@keyframes pulse{
+  0%{opacity:0.6}
+  50%{opacity:1}
+  100%{opacity:0.6}
+}
+
+/* LOG */
+.log{
+  height:85vh;
+  overflow:auto;
+}
+
+.log-item{
+  font-size:12px;
+  margin-bottom:8px;
+  padding:7px;
+  background:rgba(0,0,0,0.25);
+  border-radius:6px;
+  animation:fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(5px)}
+  to{opacity:1; transform:translateY(0)}
+}
+
+@media(max-width:900px){
+  .container{grid-template-columns:1fr;}
+  body{overflow:auto;}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<header>
+  <h1>🚦 Smart City Congestion Intelligence</h1>
+  <div id="time"></div>
+</header>
+
+<div class="container">
+
+<!-- MAP -->
+<div class="panel map" id="map">
+  <div class="road" style="top:20%"></div>
+  <div class="road" style="top:50%"></div>
+  <div class="road" style="top:80%"></div>
+</div>
+
+<!-- STATS -->
+<div class="panel">
+  <h3>Live Urban Flow</h3>
+
+  <div class="stat">Vehicles <span id="v">--</span></div>
+  <div class="stat">Congestion <span id="c">--</span></div>
+  <div class="stat">Incidents <span id="i">--</span></div>
+  <div class="stat">AI Stability <span id="s">Stable</span></div>
+
+  <div class="alert" id="alert">Initializing traffic sensors...</div>
+</div>
+
+<!-- LOG -->
+<div class="panel log" id="log">
+  <h3>City Activity Feed</h3>
+</div>
+
+</div>
+
+<script>
+
+/* ===== BACKGROUND MOTION ===== */
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let dots=[];
+
+for(let i=0;i<90;i++){
+  dots.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    dx:(Math.random()-0.5)*1.2,
+    dy:(Math.random()-0.5)*1.2
+  });
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  dots.forEach(d=>{
+    d.x+=d.dx;
+    d.y+=d.dy;
+
+    if(d.x<0||d.x>canvas.width) d.dx*=-1;
+    if(d.y<0||d.y>canvas.height) d.dy*=-1;
+
+    ctx.fillStyle="rgba(0,229,255,0.8)";
+    ctx.beginPath();
+    ctx.arc(d.x,d.y,2,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== DOM ===== */
+const v=document.getElementById("v");
+const c=document.getElementById("c");
+const i=document.getElementById("i");
+const alertBox=document.getElementById("alert");
+const log=document.getElementById("log");
+const time=document.getElementById("time");
+
+/* ===== HUMAN-LIKE RANDOM ENGINE ===== */
+function rand(base, variance){
+  return base + (Math.random()-0.5)*variance;
+}
+
+/* ===== LOG SYSTEM ===== */
+function addLog(text){
+  const div=document.createElement("div");
+  div.className="log-item";
+  div.innerText="• "+text;
+  log.appendChild(div);
+
+  if(log.children.length>18){
+    log.removeChild(log.children[1]);
+  }
+}
+
+/* ===== CITY SIMULATION (NO FIXED LOOP PATTERN) ===== */
+function update(){
+
+  let vehicles=Math.floor(rand(1100,400));
+  let congestion=Math.floor(rand(35,30));
+  let incidents=Math.floor(rand(2,5));
+
+  v.innerText=vehicles;
+  c.innerText=congestion+"%";
+  i.innerText=incidents;
+
+  const msgs=[
+    "Minor slowdown detected near sector 4",
+    "Traffic redistributed across alternate routes",
+    "Signal timing adjusted dynamically",
+    "Sudden density spike in downtown corridor",
+    "Flow stabilizing after brief congestion",
+    "Emergency route cleared automatically",
+    "Uneven traffic detected, balancing load"
+  ];
+
+  let msg=msgs[Math.floor(Math.random()*msgs.length)];
+
+  alertBox.innerText="🚨 "+msg;
+  addLog(msg);
+
+  time.innerText=new Date().toLocaleTimeString();
+
+  // irregular next update (NO LOOP FEEL)
+  setTimeout(update, 1200 + Math.random()*1800);
+}
+
+update();
+
+/* ===== VEHICLES ON MAP (organic movement) ===== */
+const map=document.getElementById("map");
+
+function spawnVehicle(){
+  const v=document.createElement("div");
+  v.className="vehicle";
+  v.style.top=Math.random()*100+"%";
+  v.style.left=Math.random()*100+"%";
+  map.appendChild(v);
+
+  let driftX=(Math.random()-0.5)*2;
+  let driftY=(Math.random()-0.5)*2;
+
+  function move(){
+    let x=parseFloat(v.style.left);
+    let y=parseFloat(v.style.top);
+
+    x+=driftX*0.2;
+    y+=driftY*0.2;
+
+    v.style.left=x+"%";
+    v.style.top=y+"%";
+
+    if(x<0||x>100||y<0||y>100){
+      v.remove();
+      return;
+    }
+
+    requestAnimationFrame(move);
+  }
+
+  move();
+}
+
+/* continuous but non-loop feel spawning */
+setInterval(()=>{
+  if(document.querySelectorAll(".vehicle").length<35){
+    spawnVehicle();
+  }
+},300);
+
+</script>
+
+</body>
+</html>

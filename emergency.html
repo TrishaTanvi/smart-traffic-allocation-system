@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Response AI - Smart City</title>
+
+<style>
+
+/* ===== GLOBAL ===== */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#070b18;
+  color:white;
+  overflow:hidden;
+}
+
+/* ===== BACKGROUND GRID ===== */
+#bg{
+  position:fixed;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+/* ===== TOP BAR ===== */
+.topbar{
+  position:fixed;
+  top:0;
+  width:100%;
+  padding:12px 18px;
+  display:flex;
+  justify-content:space-between;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,0,0,0.3);
+  z-index:10;
+}
+
+.brand{
+  color:#ff4d4d;
+  font-weight:700;
+}
+
+.status{
+  font-size:12px;
+  opacity:0.8;
+}
+
+/* ===== MAIN GRID ===== */
+.container{
+  position:relative;
+  z-index:2;
+  padding:80px 15px 15px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+}
+
+/* ===== CARD ===== */
+.card{
+  background:rgba(255,255,255,0.05);
+  border-left:4px solid #ff4d4d;
+  border-radius:12px;
+  padding:12px;
+  backdrop-filter:blur(10px);
+  animation:fade 0.5s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* ===== BIG NUMBERS ===== */
+.big{
+  font-size:28px;
+  font-weight:700;
+  color:#ff4d4d;
+}
+
+/* ===== LABEL ===== */
+.label{
+  font-size:12px;
+  opacity:0.7;
+}
+
+/* ===== PULSE EFFECT ===== */
+.pulse{
+  position:absolute;
+  width:200%;
+  height:200%;
+  background:radial-gradient(circle, rgba(255,0,0,0.2), transparent 60%);
+  animation:move 2s infinite;
+}
+
+@keyframes move{
+  0%{transform:scale(0.8);}
+  50%{transform:scale(1);}
+  100%{transform:scale(0.8);}
+}
+
+/* ===== STACK ===== */
+.stack{
+  margin-top:15px;
+}
+
+.item{
+  display:flex;
+  justify-content:space-between;
+  padding:8px;
+  margin:6px 0;
+  background:rgba(0,0,0,0.3);
+  border-radius:8px;
+  font-size:13px;
+}
+
+/* ===== AI BOX ===== */
+.ai{
+  position:fixed;
+  bottom:15px;
+  right:15px;
+  padding:8px;
+  font-size:12px;
+  border:1px solid #ff4d4d;
+  color:#ff4d4d;
+  background:rgba(0,0,0,0.5);
+  border-radius:8px;
+  animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+  0%{opacity:0.5;}
+  50%{opacity:1;}
+  100%{opacity:0.5;}
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="topbar">
+  <div class="brand">🚑 EMERGENCY RESPONSE AI SYSTEM</div>
+  <div class="status" id="status">Scanning City Grid...</div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="big" id="ambulance">12</div>
+    <div class="label">Active Ambulances</div>
+  </div>
+
+  <div class="card">
+    <div class="big" id="hospital">5</div>
+    <div class="label">Hospitals On Alert</div>
+  </div>
+
+  <div class="card">
+    <div class="big" id="response">98%</div>
+    <div class="label">AI Response Efficiency</div>
+  </div>
+
+  <div class="card">
+    <div class="big" id="critical">3</div>
+    <div class="label">Critical Zones</div>
+  </div>
+
+  <div class="card">
+    <div class="stack" id="stack"></div>
+  </div>
+
+</div>
+
+<div class="ai" id="ai">AI INITIALIZING EMERGENCY NETWORK...</div>
+
+<script>
+
+/* ===== BACKGROUND ===== */
+const c=document.getElementById("bg");
+const ctx=c.getContext("2d");
+
+c.width=window.innerWidth;
+c.height=window.innerHeight;
+
+function grid(){
+  ctx.strokeStyle="rgba(255,0,0,0.05)";
+  for(let i=0;i<20;i++){
+    ctx.beginPath();
+    ctx.moveTo(0,i*80);
+    ctx.lineTo(c.width,i*80);
+    ctx.stroke();
+  }
+}
+
+function loop(){
+  ctx.clearRect(0,0,c.width,c.height);
+  grid();
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ===== STACK SYSTEM ===== */
+const stack=document.getElementById("stack");
+
+function add(){
+  let zones=["Highway A","City Center","Metro Exit","Industrial Zone","Hospital Route"];
+  let sev=["CRITICAL","HIGH","STABLE","RESPONDING"];
+
+  let div=document.createElement("div");
+  div.className="item";
+
+  div.innerHTML=`
+    <div>🚨 ${zones[Math.floor(Math.random()*5)]}</div>
+    <div>${sev[Math.floor(Math.random()*4)]}</div>
+  `;
+
+  stack.prepend(div);
+
+  if(stack.children.length>6){
+    stack.removeChild(stack.lastChild);
+  }
+}
+
+/* ===== AI ENGINE ===== */
+const ai=document.getElementById("ai");
+const status=document.getElementById("status");
+
+function aiUpdate(){
+
+  const msgs=[
+    "Ambulance rerouted in 0.8s...",
+    "Clearing traffic for emergency corridor...",
+    "Hospital bed allocation optimized...",
+    "Police units dispatched...",
+    "Critical zone stabilized..."
+  ];
+
+  ai.innerText="🤖 "+msgs[Math.floor(Math.random()*msgs.length)];
+  status.innerText="LIVE EMERGENCY MODE | "+new Date().toLocaleTimeString();
+
+  // dynamic numbers
+  document.getElementById("ambulance").innerText=10+Math.floor(Math.random()*10);
+  document.getElementById("hospital").innerText=3+Math.floor(Math.random()*5);
+  document.getElementById("critical").innerText=Math.floor(Math.random()*5);
+  document.getElementById("response").innerText=90+Math.floor(Math.random()*9)+"%";
+}
+
+setInterval(add,1200 + Math.random()*800);
+setInterval(aiUpdate,2000);
+
+</script>
+
+</body>
+</html>

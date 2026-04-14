@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Smart Signal Control</title>
+
+<style>
+
+/* RESET */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Poppins', sans-serif;
+  background:#0b1e3d;
+  color:white;
+}
+
+/* NAV */
+nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 25px;
+  background:rgba(10,25,55,0.95);
+  flex-wrap:wrap;
+}
+
+/* CONTAINER */
+.container{
+  padding:20px;
+  text-align:center;
+}
+
+/* AI BOX */
+.ai-box{
+  margin:15px auto;
+  padding:12px;
+  background:rgba(0,188,212,0.15);
+  border-left:4px solid #00bcd4;
+  border-radius:10px;
+  max-width:600px;
+  font-size:14px;
+}
+
+/* PANEL */
+.panel{
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(12px);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 10px 40px rgba(0,0,0,0.6);
+}
+
+/* SIGNAL GRID */
+.signals{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:20px;
+  margin-top:20px;
+}
+
+.signal-box{
+  background:rgba(0,0,0,0.4);
+  padding:15px;
+  border-radius:12px;
+}
+
+/* LIGHTS */
+.light{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  margin:6px auto;
+  opacity:0.3;
+  transition:0.4s;
+}
+
+.active{
+  opacity:1;
+  transform:scale(1.2);
+  animation:glow 1s infinite;
+}
+
+@keyframes glow{
+  0%{box-shadow:0 0 5px currentColor;}
+  50%{box-shadow:0 0 20px currentColor;}
+  100%{box-shadow:0 0 5px currentColor;}
+}
+
+/* COLORS */
+.red{background:#ff4d4d;}
+.yellow{background:#ffd54f;}
+.green{background:#00e676;}
+
+/* BUTTONS */
+.btns{
+  margin-top:20px;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+button{
+  padding:10px 16px;
+  border:none;
+  cursor:pointer;
+  border-radius:6px;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+.auto{background:#00bcd4;color:black;}
+.manual{background:#ff9800;}
+.emergency{background:#f44336;color:white;}
+
+/* TRAFFIC BARS */
+.bars{
+  margin-top:20px;
+  text-align:left;
+}
+
+.bar{
+  margin:10px 0;
+  font-size:13px;
+}
+
+.progress{
+  height:10px;
+  background:#333;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.fill{
+  height:100%;
+  width:50%;
+  background:linear-gradient(90deg,#00bcd4,#00e676);
+  transition:0.5s;
+}
+
+/* STATUS */
+.status{
+  margin-top:10px;
+  font-size:13px;
+  opacity:0.8;
+  animation:blink 1.5s infinite;
+}
+
+@keyframes blink{
+  50%{opacity:0.3;}
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+
+  .container{
+    padding:12px;
+  }
+
+  .signals{
+    grid-template-columns:1fr;
+  }
+
+  h1{
+    font-size:22px;
+  }
+
+  .btns{
+    flex-direction:column;
+  }
+
+  button{
+    width:100%;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div>🚦 AI Smart Signal Control</div>
+  <div><a href="index.html" style="color:white;">Home</a></div>
+</nav>
+
+<div class="container">
+
+<h1>Smart Signal Control</h1>
+<p>AI Powered Real-Time Traffic System</p>
+
+<div class="ai-box" id="aiBox">
+🤖 System Ready... Waiting for command
+</div>
+
+<div class="panel">
+
+<!-- SIGNALS -->
+<div class="signals">
+
+<div class="signal-box">
+  <h3>North</h3>
+  <div class="light red" id="n-r"></div>
+  <div class="light yellow" id="n-y"></div>
+  <div class="light green active" id="n-g"></div>
+</div>
+
+<div class="signal-box">
+  <h3>South</h3>
+  <div class="light red active" id="s-r"></div>
+  <div class="light yellow" id="s-y"></div>
+  <div class="light green" id="s-g"></div>
+</div>
+
+<div class="signal-box">
+  <h3>East</h3>
+  <div class="light red active" id="e-r"></div>
+  <div class="light yellow" id="e-y"></div>
+  <div class="light green" id="e-g"></div>
+</div>
+
+<div class="signal-box">
+  <h3>West</h3>
+  <div class="light red active" id="w-r"></div>
+  <div class="light yellow" id="w-y"></div>
+  <div class="light green" id="w-g"></div>
+</div>
+
+</div>
+
+<!-- BUTTONS -->
+<div class="btns">
+  <button class="auto" onclick="autoMode()">Auto Mode 🤖</button>
+  <button class="manual" onclick="manualMode()">Manual</button>
+  <button class="emergency" onclick="emergencyMode()">Emergency 🚑</button>
+</div>
+
+<!-- TRAFFIC -->
+<div class="bars">
+  <div class="bar">North<div class="progress"><div class="fill" id="bn"></div></div></div>
+  <div class="bar">South<div class="progress"><div class="fill" id="bs"></div></div></div>
+  <div class="bar">East<div class="progress"><div class="fill" id="be"></div></div></div>
+  <div class="bar">West<div class="progress"><div class="fill" id="bw"></div></div></div>
+</div>
+
+<div class="status">Live AI simulation running...</div>
+
+</div>
+
+<script>
+
+let interval;
+let aiBox=document.getElementById("aiBox");
+
+/* AI TEXT */
+function ai(msg){
+  aiBox.innerHTML="🤖 "+msg;
+}
+
+/* RESET */
+function reset(){
+  document.querySelectorAll(".light").forEach(l=>{
+    l.classList.remove("active");
+  });
+}
+
+/* AUTO MODE */
+function autoMode(){
+  clearInterval(interval);
+  ai("AI analyzing live traffic flow...");
+
+  let cycle=["n","s","e","w"];
+  let i=0;
+
+  interval=setInterval(()=>{
+
+    reset();
+
+    let current=cycle[i];
+
+    document.getElementById(current+"-g").classList.add("active");
+
+    ai("🚦 Green Signal → "+current.toUpperCase());
+
+    i=(i+1)%4;
+
+  },2000);
+}
+
+/* MANUAL */
+function manualMode(){
+  clearInterval(interval);
+  ai("Manual control activated.");
+}
+
+/* EMERGENCY */
+function emergencyMode(){
+  clearInterval(interval);
+  reset();
+
+  ai("🚑 Emergency detected! North lane priority.");
+
+  let blink=setInterval(()=>{
+    document.getElementById("n-g").classList.toggle("active");
+  },300);
+
+  setTimeout(()=>{
+    clearInterval(blink);
+    reset();
+    document.getElementById("n-g").classList.add("active");
+  },4000);
+}
+
+/* TRAFFIC UPDATE FIXED */
+setInterval(()=>{
+  document.getElementById("bn").style.width=Math.random()*100+"%";
+  document.getElementById("bs").style.width=Math.random()*100+"%";
+  document.getElementById("be").style.width=Math.random()*100+"%";
+  document.getElementById("bw").style.width=Math.random()*100+"%";
+},1500);
+
+</script>
+
+</body>
+</html>

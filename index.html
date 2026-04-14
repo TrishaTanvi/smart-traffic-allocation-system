@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Traffic Allocation System</title>
+
+<style>
+
+/* RESET */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family: Arial, sans-serif;
+  background:#0b1e3d;
+  color:white;
+  overflow:hidden;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ===== AI BACKGROUND LAYER ===== */
+#bgCanvas{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+/* CONTENT ABOVE BG */
+.content{
+  position:relative;
+  z-index:2;
+}
+
+/* NAV */
+nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 30px;
+  background:rgba(10,25,55,0.85);
+  position:sticky;
+  top:0;
+  z-index:10;
+  flex-wrap:wrap;
+  backdrop-filter:blur(10px);
+}
+
+.logo{
+  font-size:16px;
+  font-weight:bold;
+  color:#00bcd4;
+}
+
+.logo span{
+  display:block;
+  font-size:12px;
+  color:white;
+}
+
+nav ul{
+  list-style:none;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  padding:6px 10px;
+  border-radius:4px;
+  font-size:13px;
+}
+
+nav a:hover,
+nav a.active{
+  background:rgba(255,255,255,0.15);
+}
+
+/* FLIP */
+.flip-container{ perspective:1200px; }
+
+.flip-card{
+  position:relative;
+  width:100%;
+  height:100vh;
+  transform-style:preserve-3d;
+  transition:transform 0.8s ease-in-out;
+}
+
+.flip-card.flip{ transform:rotateY(180deg); }
+
+.front,.back{
+  position:absolute;
+  width:100%;
+  height:100%;
+  top:0;
+  left:0;
+  backface-visibility:hidden;
+}
+
+.back{ transform:rotateY(180deg); }
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px;
+  text-align:center;
+}
+
+/* GLASS EFFECT */
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.55);
+  z-index:-1;
+}
+
+/* TITLE */
+h1{
+  font-size:52px;
+  font-weight:900;
+  text-shadow:0 0 20px #00e5ff;
+}
+
+h1 span{
+  display:block;
+  color:#00e5ff;
+}
+
+/* CARDS */
+.cards{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:20px 0;
+}
+
+.card{
+  padding:15px 20px;
+  border-radius:10px;
+  min-width:140px;
+  text-align:center;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.1);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:scale(1.08);
+  box-shadow:0 0 20px #00e5ff;
+}
+
+.val{
+  font-size:28px;
+  font-weight:bold;
+  color:#00e5ff;
+}
+
+/* BUTTONS */
+.btns{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+button{
+  padding:12px 25px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:14px;
+  border:none;
+}
+
+.btn-go{
+  background:#ff8c00;
+  color:white;
+}
+
+.btn-ln{
+  background:transparent;
+  border:2px solid white;
+  color:white;
+}
+
+/* HAMBURGER BUTTON */
+.menu-btn{
+  display:none;
+  font-size:26px;
+  background:none;
+  border:none;
+  color:white;
+  cursor:pointer;
+}
+
+/* MOBILE NAV */
+@media(max-width:768px){
+
+  nav{
+    flex-direction:row;
+    align-items:center;
+  }
+
+  .menu-btn{
+    display:block;
+    margin-left:auto;
+  }
+
+  nav ul{
+    display:none;
+    width:100%;
+    flex-direction:column;
+    background:rgba(10,25,55,0.95);
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+  }
+
+  nav ul.show{
+    display:flex;
+  }
+
+  nav ul li{
+    text-align:center;
+    padding:8px 0;
+  }
+}
+
+/* AI LABEL */
+.ai{
+  position:fixed;
+  bottom:15px;
+  right:15px;
+  padding:8px 12px;
+  background:rgba(0,0,0,0.6);
+  border:1px solid #00e5ff;
+  border-radius:8px;
+  font-size:12px;
+  z-index:5;
+  color:#00e5ff;
+  animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+  0%{opacity:0.5;}
+  50%{opacity:1;}
+  100%{opacity:0.5;}
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="ai">🤖 AI LIVE TRAFFIC ENGINE ACTIVE</div>
+
+<div class="content">
+
+<!-- NAV (UNCHANGED) -->
+<nav>
+  <div class="logo">Smart Traffic <span>Allocation System</span></div>
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <ul>
+    <li><a href="#" class="active">Home</a></li>
+    <li><a href="traffic.html">Traffic Data</a></li>
+    <li><a href="signalcontrol.html">Signal Control</a></li>
+    <li><a href="congestion.html">Congestion Alert</a></li>
+    <li><a href="emergency.html">Emergency Response</a></li>
+  </ul>
+</nav>
+
+<!-- FLIP -->
+<div class="flip-container">
+<div class="flip-card" id="flipCard">
+
+<section class="hero front">
+
+<h1>Smart Traffic <span>AI Allocation System</span></h1>
+<p>Real-time intelligent traffic simulation</p>
+
+<div class="cards">
+  <div class="card">🚗<div>Vehicles</div><div class="val" id="vc">1200</div></div>
+  <div class="card">🚦<div>Signals</div><div class="val" id="as">24</div></div>
+  <div class="card">⚠️<div>Congestion</div><div class="val" id="cg">35</div></div>
+</div>
+
+<div class="btns">
+  <button class="btn-go" onclick="window.location.href='startai.html'">
+  Start AI
+</button>
+  <button class="btn-ln" onclick="flipCard()">Learn More</button>
+</div>
+
+</section>
+
+<section class="hero back">
+
+<h1>AI SYSTEM CORE</h1><br>
+<p>The Smart Traffic Allocation System is an advanced AI-powered urban mobility solution designed to optimize traffic flow, reduce congestion, and improve road safety in real time. By using intelligent signal control, live vehicle monitoring, and predictive traffic analysis, the system dynamically adjusts traffic lights based on current road conditions. It prioritizes emergency vehicles, minimizes waiting time at intersections, and ensures smooth coordination between multiple traffic lanes. With real-time data processing and smart automation, this system simulates a futuristic smart city environment where traffic is managed efficiently and intelligently. The goal is to create faster, safer, and more organized transportation networks for modern urban infrastructure.</p>
+<br><b></b>
+<button class="btn-ln" onclick="flipBack()">Back</button>
+
+</section>
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+/* FLIP */
+function flipCard(){
+  document.getElementById("flipCard").classList.add("flip");
+}
+function flipBack(){
+  document.getElementById("flipCard").classList.remove("flip");
+}
+
+/* COUNTERS */
+setInterval(()=>{
+  document.getElementById("vc").textContent = 1200 + Math.floor(Math.random()*80);
+  document.getElementById("as").textContent = 20 + Math.floor(Math.random()*10);
+  document.getElementById("cg").textContent = Math.floor(Math.random()*50);
+},2000);
+
+/* ===== AI TRAFFIC BACKGROUND ENGINE ===== */
+const canvas=document.getElementById("bgCanvas");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let cars=[];
+
+for(let i=0;i<80;i++){
+  cars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    dx:(Math.random()-0.5)*2,
+    dy:(Math.random()-0.5)*2
+  });
+}
+
+function drawRoads(){
+  ctx.strokeStyle="rgba(255,255,255,0.05)";
+  for(let i=0;i<10;i++){
+    ctx.beginPath();
+    ctx.moveTo(0,i*120);
+    ctx.lineTo(canvas.width,i*120);
+    ctx.stroke();
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  drawRoads();
+
+  cars.forEach(c=>{
+    c.x+=c.dx;
+    c.y+=c.dy;
+
+    if(c.x<0||c.x>canvas.width) c.dx*=-1;
+    if(c.y<0||c.y>canvas.height) c.dy*=-1;
+
+    ctx.fillStyle="#00e5ff";
+    ctx.beginPath();
+    ctx.arc(c.x,c.y,2.5,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+function toggleMenu(){
+  document.querySelector("nav ul").classList.toggle("show");
+}
+
+</script>
+
+</body>
+</html>
